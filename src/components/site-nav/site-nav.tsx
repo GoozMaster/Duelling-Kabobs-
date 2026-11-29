@@ -21,9 +21,8 @@ import { StaggeredMenu, type StaggeredMenuItem } from "./staggered-menu"
  * The wordmark is the way home. It is rendered here, on the server, and handed
  * to the menu as a prop, which keeps next/image out of the client graph.
  *
- * Deliberately not in the root layout: on the home page it has to sit after
- * <Overture /> so the intro is never overlaid by a sticky bar. Every page
- * renders it itself instead; the admin routes get it from admin/layout.tsx.
+ * Not in the root layout: every page renders it itself; the admin routes get
+ * it from admin/layout.tsx.
  */
 
 const baseItems: StaggeredMenuItem[] = [

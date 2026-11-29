@@ -4,7 +4,6 @@ import { type CuisineDisc, CuisineDiscs } from "@/components/home/cuisine-discs"
 import { ExplainerVideo } from "@/components/home/explainer-video";
 import { HeroClip } from "@/components/home/hero-clip";
 import s from "@/components/home/home.module.css";
-import { Overture } from "@/components/home/overture";
 import { type Pick, RecipeHighlight } from "@/components/home/recipe-highlight";
 import { ScrollToTop } from "@/components/home/scroll-to-top";
 import AnimatedContent from "@/components/animated-content";
@@ -81,8 +80,7 @@ async function homeData(): Promise<{
 /**
  * The Sunburst — the chosen home page, built from Springfield Kitchen.
  *
- * A short clip of the protester plays over the page on load and fades after
- * three seconds. Underneath, the page is one sky: the sun's rays radiate from
+ * The page is one sky: the sun's rays radiate from
  * behind the protester across the hero and the tour, a cloud bank rolls in,
  * and the recipes and cuisines sit in open blue with clouds drifting behind.
  *
@@ -91,7 +89,7 @@ async function homeData(): Promise<{
  * on the far side of the same row.
  *
  * The page itself is a server component. Only the pieces tied to scroll, to
- * entering the viewport, or to the intro ship JavaScript.
+ * entering the viewport, or to video playback ship JavaScript.
  */
 export default async function Home() {
   const { cuisines, picks, total } = await homeData();
@@ -99,8 +97,6 @@ export default async function Home() {
   return (
     <div className={s.home}>
       <ScrollToTop />
-
-      <Overture />
 
       <SiteNav />
 

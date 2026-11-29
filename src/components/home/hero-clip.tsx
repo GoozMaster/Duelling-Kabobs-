@@ -6,11 +6,11 @@ import s from "./home.module.css";
 import { scenes } from "./logos";
 import { usePrefersReducedMotion } from "./use-scroll-frame";
 
-/** Noticeably slower than the intro clip it comes from. */
+/** Noticeably slower than the clip's natural speed. */
 const PLAYBACK_RATE = 0.75;
 
 /**
- * The hero art: the same clip as the intro, looping quietly in place.
+ * The hero art: the protester clip, looping quietly in place.
  *
  * The still is the poster, so the server-rendered page and reduced-motion
  * visitors get the original artwork. Anyone who has asked for less motion gets
