@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Fredoka, Geist, Geist_Mono, Luckiest_Guy } from "next/font/google";
 
+import { GoogleAnalytics } from "@next/third-parties/google";
+
+import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
 import { ClickSpark } from "@/components/click-spark";
 import { CuisineSound } from "@/components/cuisine-sound";
 import { Toaster } from "@/components/ui/sonner";
@@ -69,7 +72,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Toaster />
         {/* One click-through layer over the viewport for the click sparks. */}
         <ClickSpark />
+        <AnalyticsTracker />
       </body>
+      {/* Google Analytics loads only when a measurement ID is set. */}
+      {process.env.NEXT_PUBLIC_GA_ID ? <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} /> : null}
     </html>
   );
 }

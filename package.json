@@ -17,6 +17,7 @@
     "video:finish": "node video/tools/finish.mjs"
   },
   "dependencies": {
+    "@next/third-parties": "^16.3.5",
     "@remotion/player": "4.0.529",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
