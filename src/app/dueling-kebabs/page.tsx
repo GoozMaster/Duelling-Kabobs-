@@ -6,6 +6,7 @@ import { Fragment } from "react"
 
 import { scenes } from "@/components/home/logos"
 import { MustacheBadge, VNeckBadge } from "@/components/dueling-kebabs/badges"
+import { TrailerOverlay } from "@/components/dueling-kebabs/trailer-overlay"
 
 import s from "./dueling-kebabs.module.css"
 
@@ -136,6 +137,7 @@ function Marks({ marks }: { marks?: Mark[] }) {
 export default function DuelingKebabs() {
   return (
     <div className={`${s.page} ${rakkas.variable}`}>
+      <TrailerOverlay />
       <header className={s.hero}>
         <div className={s.heroInner}>
           <div className={s.heroText}>
