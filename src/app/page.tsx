@@ -4,6 +4,7 @@ import { type CuisineDisc, CuisineDiscs } from "@/components/home/cuisine-discs"
 import { ExplainerVideo } from "@/components/home/explainer-video";
 import { HeroClip } from "@/components/home/hero-clip";
 import s from "@/components/home/home.module.css";
+import { Overture } from "@/components/home/overture";
 import { type Pick, RecipeHighlight } from "@/components/home/recipe-highlight";
 import { ScrollToTop } from "@/components/home/scroll-to-top";
 import AnimatedContent from "@/components/animated-content";
@@ -80,6 +81,7 @@ async function homeData(): Promise<{
 /**
  * The Sunburst — the chosen home page, built from Springfield Kitchen.
  *
+ * The intro film (Overture) plays full screen on load, then fades to the page.
  * The page is one sky: the sun's rays radiate from
  * behind the protester across the hero and the tour, a cloud bank rolls in,
  * and the recipes and cuisines sit in open blue with clouds drifting behind.
@@ -97,6 +99,8 @@ export default async function Home() {
   return (
     <div className={s.home}>
       <ScrollToTop />
+
+      <Overture />
 
       <SiteNav />
 

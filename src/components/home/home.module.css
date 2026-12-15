@@ -671,3 +671,105 @@
     transform: translateX(var(--rest, 0)) !important;
   }
 }
+
+/* ============================================================================
+   The intro overlay
+   ========================================================================= */
+
+.intro {
+  /* the intro film's own backdrop colour, so the square film reads as filling
+     the screen at any shape, in light or dark mode */
+  --intro-bg: #fbe3b7;
+  --intro-ink: #16233f;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--intro-bg);
+  animation: introIn 0.2s linear;
+}
+
+/* The web copy is the 1080 px square film centred on a 2400 px square of its
+   own background, so `cover` fills any screen with the film's own colour (no
+   band where a CSS colour and the decoded video disagree) while cropping only
+   that margin: the film stays whole from tall phones (~9:20) to 21:9 desktops. */
+.introVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: var(--intro-bg);
+}
+
+.introPlay {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  font-family: var(--sk-font-display);
+  font-size: clamp(22px, 5vw, 30px);
+  letter-spacing: 0.02em;
+  color: var(--intro-bg);
+  background: var(--intro-ink);
+  border: 4px solid var(--intro-ink);
+  border-radius: var(--sk-radius-pill);
+  padding: var(--sk-space-3) var(--sk-space-6);
+  box-shadow: 4px 4px 0 #a8382b;
+  cursor: pointer;
+}
+
+.introPlay:focus-visible {
+  outline: 3px solid #a8382b;
+  outline-offset: 4px;
+}
+
+.introSkip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  font-family: var(--sk-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--intro-ink);
+  background: color-mix(in srgb, var(--intro-bg) 80%, transparent);
+  border: 2px solid transparent;
+  border-radius: var(--sk-radius-pill);
+  padding: var(--sk-space-1) var(--sk-space-4);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A visible focus ring matters more here than anywhere else on the page: this
+   is the only way out of the intro by keyboard besides Escape. */
+.introSkip:focus-visible {
+  outline: none;
+  border-color: var(--intro-ink);
+}
+
+/* Reduced motion: hidden before any JavaScript runs. */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+
+@keyframes introIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The reveal: the overlay fades and stops taking pointer events, while the clip
+   underneath plays out its remaining seconds instead of being cut off. */
+.introOut {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s linear;
+}
