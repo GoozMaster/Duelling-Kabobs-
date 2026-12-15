@@ -1,0 +1,317 @@
+{
+ "_doc": "in. effects for the intro film (16.3 s, voice and effects, no music). One small palette: cloth (a T-shirt whip for sleeves and the coat), a bamboo pole for the sign, dry mouth pops for bubbles and the eye-pop, one call-bell strike for the lightbulb, a wood knock for the grip on the stick, pencil-on-paper for the head scratch, sticky-note paper for the wrap's paper. Every file is CC0 (audio/assets/manifests/audit.json), so nothing needs a credit. Most effects sit near the voice, so they are high-passed and kept 8-20 dB under it; whooshes peak on the measured velocity peak, contacts land on their frame.",
+ "samples": {
+  "in.swish.a": {
+   "_doc": "fs-742810 T-shirt whip take 1 (find 0.847-1.355, z +3.9 'a quick cloth sleeve swish')",
+   "file": "audio/assets/accents/fs-742810_tshirt-whip.ogg",
+   "start": 0.847,
+   "end": 1.355,
+   "eq": {
+    "hp": 140
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.06
+  },
+  "in.swish.b": {
+   "_doc": "fs-742810 take 2 (find 0.035-0.465, z +3.2)",
+   "file": "audio/assets/accents/fs-742810_tshirt-whip.ogg",
+   "start": 0.035,
+   "end": 0.465,
+   "eq": {
+    "hp": 140
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.06
+  },
+  "in.whip": {
+   "_doc": "the fist slam: the T-shirt whip take 1, 1 st down and a touch of body, so both sleeves cracking down read as one heavier move",
+   "file": "audio/assets/accents/fs-742810_tshirt-whip.ogg",
+   "start": 0.847,
+   "end": 1.355,
+   "pitch": -1,
+   "eq": {
+    "hp": 90,
+    "lowshelf": [
+     220,
+     2
+    ]
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.06
+  },
+  "in.pole": {
+   "_doc": "fs-855844 long bamboo whoosh (find 0.012-0.45, z +4.85 'a long wooden pole whoosh'): the sign hoisted and flipped in one sweep",
+   "file": "audio/assets/accents/fs-855844_long-bamboo-whoosh.ogg",
+   "start": 0.012,
+   "end": 0.6,
+   "eq": {
+    "hp": 110
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.08
+  },
+  "in.pop.1": {
+   "_doc": "fs-325584 dry mouth pop (find 20.428-20.5, z +4.7, clean head)",
+   "file": "audio/assets/foley/fs-325584_mouth-pops-dry.ogg",
+   "start": 20.425,
+   "end": 20.5,
+   "mono": true,
+   "eq": {
+    "hp": 150
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.02
+  },
+  "in.pop.2": {
+   "_doc": "fs-325584 (find 16.468-16.55, z +4.7)",
+   "file": "audio/assets/foley/fs-325584_mouth-pops-dry.ogg",
+   "start": 16.465,
+   "end": 16.55,
+   "mono": true,
+   "eq": {
+    "hp": 150
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.02
+  },
+  "in.pop.eye": {
+   "_doc": "fs-691907 single mouth pop, +2 st: the eyes popping wide on 'Wait'",
+   "file": "audio/assets/foley/fs-691907_mouth-pop-2.ogg",
+   "start": 0.054,
+   "end": 0.2,
+   "mono": true,
+   "pitch": 2,
+   "eq": {
+    "hp": 150
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.03
+  },
+  "in.ding": {
+   "_doc": "fs-549207 call bell, strike 1 (find 0.619, z +3.6 'a single bright bell ding'), ring cut to 1.6 s with a long fade: the lightbulb",
+   "file": "audio/assets/accents/fs-549207_call-bell.ogg",
+   "start": 0.629,
+   "end": 2.3,
+   "eq": {
+    "hp": 500
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.7
+  },
+  "in.grip": {
+   "_doc": "fs-742356 single knock on wood, -3 st and darker: a hand closing on the wooden stick",
+   "file": "audio/assets/foley/fs-742356_single-knock-wood.ogg",
+   "start": 0.041,
+   "end": 0.2,
+   "mono": true,
+   "pitch": -3,
+   "eq": {
+    "hp": 90,
+    "lp": 5000
+   },
+   "norm_peak_db": -6,
+   "fade_out": 0.04
+  },
+  "in.scratch.a": {
+   "_doc": "fs-802604 pencil on paper (find 29.547-31.24, z +4.3 'a short dry scratching rub'), 2 st down and dulled: nails on the turban. Full level for the first 0.2 s, then 7 dB down under the line.",
+   "file": "audio/assets/foley/fs-802604_pencil-writing-taps.ogg",
+   "start": 29.547,
+   "end": 31.24,
+   "pitch": -2,
+   "eq": {
+    "hp": 350,
+    "lp": 4500
+   },
+   "env": [
+    [
+     0,
+     0
+    ],
+    [
+     0.18,
+     0
+    ],
+    [
+     0.32,
+     -7
+    ],
+    [
+     5,
+     -7
+    ]
+   ],
+   "norm_peak_db": -6,
+   "fade_in": 0.04,
+   "fade_out": 0.15
+  },
+  "in.scratch.b": {
+   "_doc": "fs-802604 stroke 23.467-24.089 (z +4.8), same treatment: the last rubs after the line ends",
+   "file": "audio/assets/foley/fs-802604_pencil-writing-taps.ogg",
+   "start": 23.467,
+   "end": 24.089,
+   "pitch": -2,
+   "eq": {
+    "hp": 350,
+    "lp": 4500
+   },
+   "env": [
+    [
+     0,
+     -7
+    ],
+    [
+     0.2,
+     -7
+    ],
+    [
+     0.32,
+     0
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "norm_peak_db": -6,
+   "fade_in": 0.06,
+   "fade_out": 0.12
+  }
+ },
+ "pools": {
+  "in.p.swish": [
+   "in.swish.a",
+   "in.swish.b"
+  ],
+  "in.p.pop": [
+   "in.pop.1",
+   "in.pop.2"
+  ],
+  "in.p.whip": [
+   "in.whip"
+  ],
+  "in.p.eye": [
+   "in.pop.eye"
+  ],
+  "in.p.ding": [
+   "in.ding"
+  ],
+  "in.p.grip": [
+   "in.grip"
+  ],
+  "in.p.rustle": [
+   "in.swish.b"
+  ],
+  "in.p.pole": [
+   "in.pole"
+  ]
+ },
+ "rules": [
+  {
+   "name": "in.r.swish",
+   "match": {
+    "kind": "swish\\.soft"
+   },
+   "pool": "in.p.swish",
+   "mode": "cycle",
+   "gain_db": -13,
+   "jitter_db": 1,
+   "pitch": [
+    -0.6,
+    0.6
+   ],
+   "align": "peak",
+   "pan": "cue"
+  },
+  {
+   "name": "in.r.whip",
+   "match": {
+    "kind": "whip"
+   },
+   "pool": "in.p.whip",
+   "gain_db": -6,
+   "align": "peak",
+   "pan": 0
+  },
+  {
+   "name": "in.r.pop",
+   "match": {
+    "kind": "pop"
+   },
+   "pool": "in.p.pop",
+   "mode": "cycle",
+   "gain_db": -12,
+   "align": "attack",
+   "pan": "cue"
+  },
+  {
+   "name": "in.r.eye",
+   "match": {
+    "kind": "pop\\.eye"
+   },
+   "pool": "in.p.eye",
+   "gain_db": -8,
+   "align": "attack",
+   "pan": 0
+  },
+  {
+   "name": "in.r.ding",
+   "match": {
+    "kind": "ding"
+   },
+   "pool": "in.p.ding",
+   "gain_db": -10,
+   "align": "attack",
+   "pan": "cue"
+  },
+  {
+   "name": "in.r.grip",
+   "match": {
+    "kind": "grip"
+   },
+   "pool": "in.p.grip",
+   "gain_db": -12,
+   "align": "attack",
+   "pan": "cue"
+  },
+  {
+   "name": "in.r.rustle",
+   "match": {
+    "kind": "rustle"
+   },
+   "pool": "in.p.rustle",
+   "gain_db": -17,
+   "pitch": [
+    -2,
+    -2
+   ],
+   "align": "peak",
+   "pan": "cue"
+  },
+  {
+   "name": "in.r.pole",
+   "match": {
+    "kind": "whoosh"
+   },
+   "pool": "in.p.pole",
+   "gain_db": -9,
+   "align": "peak",
+   "pan": "cue"
+  }
+ ],
+ "place": [
+  {
+   "sample": "in.scratch.a",
+   "at": 1.0,
+   "align": "start",
+   "gain_db": -18,
+   "pan": -0.1
+  },
+  {
+   "sample": "in.scratch.b",
+   "at": 2.55,
+   "align": "start",
+   "gain_db": -18,
+   "pan": -0.1
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "_doc": "The character's voice: Voice Studio (OmniVoice), profile Omid, takes trimmed by tools/intro-vo-trim.py. Placed at src/intro/cues.json line times, the times the lip sync is keyed to. Not a sourced recording. The sigh is an Omid take of '[sigh]' placed at src/intro/nv.json.",
+ "samples": {
+  "vo.a": {
+   "file": "public/intro/vo/a.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.b": {
+   "file": "public/intro/vo/b.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.c": {
+   "file": "public/intro/vo/c.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.d": {
+   "file": "public/intro/vo/d.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.e": {
+   "file": "public/intro/vo/e.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.f1": {
+   "file": "public/intro/vo/f1.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.f2": {
+   "file": "public/intro/vo/f2.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.01,
+   "qa_ok": "the project's own character voice (neural TTS), not a sourced recording"
+  },
+  "vo.sigh": {
+   "file": "public/intro/vo/sigh.wav",
+   "fade_in": 0.002,
+   "fade_out": 0.03,
+   "qa_ok": "the project's own character voice (neural TTS, non-verbal), not a sourced recording"
+  }
+ },
+ "place": [
+  {
+   "sample": "vo.a",
+   "at": 1.2,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.b",
+   "at": 3.95,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.c",
+   "at": 7.25,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.d",
+   "at": 8.35,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.e",
+   "at": 10.75,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.f1",
+   "at": 12.25,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.f2",
+   "at": 13.6,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "voice placed at the lip-sync time"
+  },
+  {
+   "sample": "vo.sigh",
+   "at": 6.03,
+   "align": "start",
+   "bus": "amb",
+   "qa_ok": "placed at src/intro/nv.json, the time the mouth is keyed to"
+  }
+ ]
+}

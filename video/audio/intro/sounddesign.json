@@ -1,0 +1,10 @@
+{
+ "_doc": "Intro film soundtrack (real-sound skill): the character's voice plus real CC0 foley and effects, no music by request. Built by <skill>/scripts/mix.py --root video --design audio/intro/sounddesign.json.",
+ "duration": 15.7,
+ "cues": "out/intro/cues.json",
+ "include": ["audio/intro/vo.json", "audio/intro/sfx.json"],
+ "_buses_doc": "amb carries the voice at unity; sfx at unity (levels are set per rule).",
+ "buses": {"amb": {"gain_db": 0.0}, "sfx": {"gain_db": 0.0}},
+ "_master_doc": "-16 LUFS: a voice-led piece that plays on page load, quieter than a launch film's -14 so the first sound of the site is not a jolt (web voice content sits at -16 to -18). Ceiling 0.77 linear.",
+ "master": {"lufs": -16, "ceiling": 0.77, "no_glue": true}
+}
