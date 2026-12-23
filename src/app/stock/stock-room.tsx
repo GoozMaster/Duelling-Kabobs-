@@ -179,7 +179,9 @@ function ZoneSection({
     <section
       id={zone.key}
       aria-labelledby={`${zone.key}-heading`}
-      className={`${s.zone} border-border bg-card grid gap-6 rounded-[var(--sk-radius-lg)] border-2 p-4 shadow-[var(--sk-shadow-pop)] sm:p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]`}
+      className={`${s.zone} border-border bg-card grid gap-6 rounded-[var(--sk-radius-lg)] border-2 p-4 shadow-[var(--sk-shadow-pop)] sm:p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] ${
+        zone.key === "pantry" ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-8" : ""
+      }`}
     >
       <div className="md:sticky md:top-24 md:self-start">
         <button
@@ -244,9 +246,22 @@ function ZoneSection({
   )
 }
 
-function ItemList({ group, justAdded }: { group: StockGroup; justAdded: string | null }) {
+function ItemList({
+  group,
+  justAdded,
+  narrow = false,
+}: {
+  group: StockGroup
+  justAdded: string | null
+  /** Inside a half-width column on wide screens: one item per line there. */
+  narrow?: boolean
+}) {
   return (
-    <ul className="border-border grid grid-cols-1 rounded-[var(--sk-radius-md)] border px-3 py-1 sm:grid-cols-2 sm:gap-x-6">
+    <ul
+      className={`border-border grid grid-cols-1 rounded-[var(--sk-radius-md)] border px-3 py-1 sm:grid-cols-2 sm:gap-x-6 ${
+        narrow ? "lg:grid-cols-1" : ""
+      }`}
+    >
       {group.entries.map(({ item, standing }) => (
         <li
           key={item.id}
@@ -269,11 +284,18 @@ function ItemList({ group, justAdded }: { group: StockGroup; justAdded: string |
 /**
  * Eighteen categories and 240-odd items. Collapsed headers carrying their
  * counts keep the section scannable, the same call My Pantry makes.
+ *
+ * Wide screens split them into two stacks, read down then across, so the list
+ * is about as tall as the drawing beside it. Two real stacks rather than CSS
+ * columns: opening a category must not push others into the next column.
  */
 function PantryList({ groups, justAdded }: { groups: StockGroup[]; justAdded: string | null }) {
+  const half = Math.ceil(groups.length / 2)
   return (
-    <div className="flex flex-col gap-2">
-      {groups.map((group) => (
+    <div className="grid items-start gap-2 lg:grid-cols-2 lg:gap-x-4">
+      {[groups.slice(0, half), groups.slice(half)].map((stack, index) => (
+        <div key={index} className="flex min-w-0 flex-col gap-2">
+      {stack.map((group) => (
         <details
           key={group.name}
           className="border-border group rounded-[var(--sk-radius-md)] border open:pb-2"
@@ -294,9 +316,11 @@ function PantryList({ groups, justAdded }: { groups: StockGroup[]; justAdded: st
             </span>
           </summary>
           <div className="px-3">
-            <ItemList group={group} justAdded={justAdded} />
+            <ItemList group={group} justAdded={justAdded} narrow />
           </div>
         </details>
+      ))}
+        </div>
       ))}
     </div>
   )

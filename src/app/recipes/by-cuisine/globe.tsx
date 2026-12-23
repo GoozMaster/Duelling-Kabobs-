@@ -4,58 +4,16 @@ import { feature } from "topojson-client"
 import type { Topology } from "topojson-specification"
 import topo from "world-atlas/countries-110m.json"
 
-import {
-  CUISINE_FILL,
-  GLOBE_FACES,
-  type GlobeFace,
-  cuisineForCountry,
-} from "@/lib/cuisine-geography"
+import { CUISINE_FILL, GLOBE_ROTATION, cuisineForCountry } from "@/lib/cuisine-geography"
 import type { CuisineCount } from "@/lib/recipe-browse"
 
 import { GlobeDrag } from "./globe-drag"
 import { GlobeKeys } from "./globe-keys"
+import { roundedContext } from "./rounded-context"
 
 import s from "./by-cuisine.module.css"
 
 const SIZE = 640
-
-/**
- * Rounds every coordinate d3 emits to two decimals.
- *
- * geoPath writes full-precision floats, which is a lot of bytes for sub-pixel
- * detail nobody can see. Rounding also means the drag enhancement recomputing
- * this same default frame in the browser produces character-identical path
- * data, so taking over cannot nudge anything by a fraction of a pixel.
- *
- * Mirrors the technique in components/home/sunburst.tsx, where the same trick
- * is used on hand-written trigonometry.
- */
-function roundedContext() {
-  let d = ""
-  return {
-    beginPath() {
-      // geoPath calls this once per shape; the accumulated string is cleared by
-      // result() instead, so each draw() call starts empty either way.
-    },
-    moveTo(x: number, y: number) {
-      d += `M${x.toFixed(2)},${y.toFixed(2)}`
-    },
-    lineTo(x: number, y: number) {
-      d += `L${x.toFixed(2)},${y.toFixed(2)}`
-    },
-    arc() {
-      // geoPath only calls arc() for point geometry, which nothing here uses.
-    },
-    closePath() {
-      d += "Z"
-    },
-    result() {
-      const out = d
-      d = ""
-      return out
-    },
-  }
-}
 
 const topology = topo as unknown as Topology
 const countries = feature(topology, topology.objects.countries) as unknown as {
@@ -63,16 +21,11 @@ const countries = feature(topology, topology.objects.countries) as unknown as {
 }
 const land = feature(topology, topology.objects.land) as unknown as GeoPermissibleObjects
 
-type Props = {
-  face: GlobeFace
-  counts: CuisineCount[]
-}
-
-export function Globe({ face, counts }: Props) {
+export function Globe({ counts }: { counts: CuisineCount[] }) {
   const byCuisine = new Map(counts.map((c) => [c.name, c.count]))
 
   const projection = geoOrthographic()
-    .rotate(GLOBE_FACES[face].rotate)
+    .rotate(GLOBE_ROTATION)
     .fitSize([SIZE, SIZE], { type: "Sphere" })
 
   const ctx = roundedContext()
@@ -120,7 +73,7 @@ export function Globe({ face, counts }: Props) {
         data-globe=""
         data-size={SIZE}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        role="img"
+        role="group"
         aria-label="A globe. Countries are coloured by the cuisine they belong to; the list below it covers every cuisine, including the ones with no country."
       >
         <path d={sphere} className={s.ocean} />
@@ -145,7 +98,7 @@ export function Globe({ face, counts }: Props) {
         ))}
       </svg>
 
-      <GlobeDrag face={face} />
+      <GlobeDrag />
       <GlobeKeys />
 
       {/* The hover/focus readout.
@@ -162,7 +115,7 @@ export function Globe({ face, counts }: Props) {
               {name} — {count} {count === 1 ? "recipe" : "recipes"}
             </span>
           ))}
-        <span className={s.captionIdle}>Point at a country, or pick from below.</span>
+        <span className={s.captionIdle}>Point at a country, or pick from the list.</span>
       </div>
     </div>
   )

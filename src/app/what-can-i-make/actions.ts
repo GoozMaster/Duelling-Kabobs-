@@ -1,7 +1,7 @@
 "use server"
 
 import { fetchAllIngredients } from "@/lib/ingredients"
-import { isOnHand, markIngredients, normalizePantry } from "@/lib/matching"
+import { isOnHand, markIngredients, pantryMatchers } from "@/lib/matching"
 import { createClient } from "@/lib/supabase/server"
 import { viewerPantry } from "@/lib/viewer-pantry"
 
@@ -25,7 +25,7 @@ export type FindRecipesResult = {
   pantryCount: number
 }
 
-/** Enough to scroll through without shipping all 126 and their missing lists. */
+/** Enough to scroll through without shipping every recipe and their missing lists. */
 const LIMIT = 36
 
 /**
@@ -43,7 +43,7 @@ export async function findRecipes(typed: string[]): Promise<FindRecipesResult> {
 
   const entered = typed.map((entry) => entry.trim()).filter(Boolean)
   const onHand = [...entered, ...pantry.items]
-  const enteredNormalized = normalizePantry(entered)
+  const enteredMatchers = pantryMatchers(entered)
 
   const byRecipe = new Map<string, Array<{ name: string; required: boolean }>>()
   for (const row of ingredientRows) {
@@ -73,7 +73,7 @@ export async function findRecipes(typed: string[]): Promise<FindRecipesResult> {
           have,
           totalRequired: required.length,
           missing: marked.filter((item) => !item.onHand).map((item) => item.name),
-          uses: enteredNormalized.filter((entry) =>
+          uses: enteredMatchers.filter((entry) =>
             required.some((item) => isOnHand(item.name, [entry])),
           ).length,
         },

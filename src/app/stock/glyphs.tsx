@@ -91,7 +91,7 @@ function coldGlyph(entry: StockEntry, zone: StockZone): GlyphKind {
   return zone === "freezer" ? "frozenBag" : entry.group === GROUP_DAIRY ? "block" : "tub"
 }
 
-export function glyphKind(entry: StockEntry, zone: StockZone): GlyphKind {
+function glyphKind(entry: StockEntry, zone: StockZone): GlyphKind {
   if (zone === "pantry") return CATEGORY_GLYPH[entry.group] ?? "jar"
   return coldGlyph(entry, zone)
 }

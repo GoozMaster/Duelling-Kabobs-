@@ -311,8 +311,8 @@ export function CookingAnimation({ count }: { count: number }) {
       <p className={s.caption}>{scene.caption}</p>
       <p className={s.sub}>
         {count === 0
-          ? "Matching 126 recipes against your staples"
-          : `Matching 126 recipes against your ${count} ${count === 1 ? "ingredient" : "ingredients"} and staples`}
+          ? "Matching recipes against your staples"
+          : `Matching recipes against your ${count} ${count === 1 ? "ingredient" : "ingredients"} and staples`}
       </p>
     </div>
   )

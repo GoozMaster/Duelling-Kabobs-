@@ -45,7 +45,7 @@ export const specialMenus: SpecialMenu[] = [
     navLabel: "Vegan-friendly",
     title: "Vegan-Friendly Menu",
     blurb:
-      "Recipes that are vegan as written, vegan with a choice the recipe already lists, or vegan after a simple swap. Each card says which, and the recipe page marks every swap next to its ingredient.",
+      "Every recipe here can be vegan: no meat, dairy, eggs or honey. If a card has no note, the recipe is vegan as written. The others say what to choose or swap, and the recipe page marks each swap next to its ingredient.",
     titles: veganTitles,
     showReasons: true,
     theme: "garden",

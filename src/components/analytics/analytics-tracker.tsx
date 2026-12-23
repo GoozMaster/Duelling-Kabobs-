@@ -43,8 +43,8 @@ export function AnalyticsTracker() {
         }
         return
       }
-      const b = el?.closest?.("button") as HTMLButtonElement | null
-      if (b && pathname === "/recipes/surprise" && b.getAttribute("aria-disabled") !== "true") {
+      const b = el?.closest?.('button[data-track="surprise_spin"]')
+      if (b && b.getAttribute("aria-disabled") !== "true") {
         track("surprise_spin", { page: pathname })
       }
     }
@@ -83,7 +83,7 @@ export function AnalyticsTracker() {
     const reach = () => {
       const doc = document.documentElement
       const room = doc.scrollHeight - window.innerHeight
-      const pct = room <= 50 ? 100 : ((window.scrollY + 0) / room) * 100
+      const pct = room <= 50 ? 100 : (window.scrollY / room) * 100
       for (const step of STEPS) {
         if (pct >= step - 0.5 && !sent.has(step)) {
           sent.add(step)

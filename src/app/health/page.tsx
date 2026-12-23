@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import { SiteNav } from "@/components/site-nav/site-nav"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -8,6 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/server"
+
+export const metadata: Metadata = {
+  title: "Environment health",
+  robots: { index: false },
+}
 
 // Always evaluated at request time — this is a live check, not a build artifact.
 export const dynamic = "force-dynamic"
@@ -93,10 +100,10 @@ async function runChecks(): Promise<CheckResult[]> {
 
     checks.push({
       label: "Public read (cuisines)",
-      ok: !cuisines.error && cuisines.count === 11,
+      ok: !cuisines.error && (cuisines.count ?? 0) > 0,
       detail: cuisines.error
         ? cuisines.error.message
-        : `${cuisines.count} of 11 seeded cuisines readable`,
+        : `${cuisines.count ?? 0} cuisines readable`,
     })
 
     // What's in Stock is public, so pantry_items must be readable with or

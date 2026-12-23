@@ -9,9 +9,8 @@ import s from "./by-cuisine.module.css"
  * Every cuisine, as a large launcher.
  *
  * THIS IS NOT DECORATION AND IT IS NOT A FALLBACK. The globe above it reaches
- * seven of the eleven cuisines and about 101 of the 126 recipes: Desserts (13),
- * Breads (9), Drinks (3) and Other have no geography and can be reached from
- * this page *only* through these tiles. Deleting them as redundant with the
+ * only the cuisines that belong to a place: Desserts, Breads and Drinks have no
+ * geography and can be reached from this page *only* through these tiles. Deleting them as redundant with the
  * globe would quietly strand a fifth of the collection.
  *
  * Kept separate from CuisineFilter rather than merged with it. They look alike

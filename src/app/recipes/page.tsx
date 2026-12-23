@@ -5,7 +5,12 @@ import { SiteFooter } from "@/components/site-footer/site-footer"
 import { SiteNav } from "@/components/site-nav/site-nav"
 import { fetchAllIngredients } from "@/lib/ingredients"
 import { searchRecipesByIngredient } from "@/lib/ingredient-search"
-import { cuisineCounts, subcategoryCounts, viewerIsAdmin } from "@/lib/recipe-browse"
+import {
+  type RecipePage,
+  cuisineCounts,
+  subcategoryCounts,
+  viewerIsAdmin,
+} from "@/lib/recipe-browse"
 import { createClient } from "@/lib/supabase/server"
 
 import { fetchRecipePage } from "./actions"
@@ -17,7 +22,10 @@ import { SubcategoryFilter } from "./subcategory-filter"
 // Echoes the .btn sticker treatment from the home page rather than the filter
 // chips: these launch a different page, the chips filter this one.
 const wayIn =
-  "inline-flex items-center rounded-[var(--sk-radius-pill)] border-[3px] border-[var(--sk-outline)] bg-[var(--sk-surface-raised)] px-5 py-2.5 text-base font-semibold shadow-[var(--sk-shadow-sticker)] transition-[box-shadow,transform] duration-100 ease-[var(--sk-ease-press)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[var(--sk-shadow-pop)] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+  "inline-flex items-center justify-center rounded-[var(--sk-radius-pill)] border-[3px] border-[var(--sk-outline)] bg-[var(--sk-surface-raised)] px-2 py-2 text-center text-sm sm:px-5 sm:py-2.5 sm:text-base font-semibold shadow-[var(--sk-shadow-sticker)] transition-[box-shadow,transform] duration-100 ease-[var(--sk-ease-press)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[var(--sk-shadow-pop)] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+
+/** A failed first read shows the grid's empty state rather than taking the page down. */
+const EMPTY_PAGE: RecipePage = { recipes: [], hasMore: false }
 
 export const metadata: Metadata = {
   title: "Recipes",
@@ -27,10 +35,12 @@ export const metadata: Metadata = {
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cuisine?: string; sub?: string; q?: string }>
+  searchParams: Promise<Record<"cuisine" | "sub" | "q", string | string[] | undefined>>
 }) {
-  const { cuisine: requested, sub: requestedSub, q } = await searchParams
-  const query = (q ?? "").trim().slice(0, 80)
+  const params = await searchParams
+  const requested = first(params.cuisine)
+  const requestedSub = first(params.sub)
+  const query = (first(params.q) ?? "").trim().slice(0, 80)
   const supabase = await createClient()
 
   // This page must never gate. isAdmin() is read only to decide whether the
@@ -59,12 +69,12 @@ export default async function RecipesPage({
   // An ingredient search replaces the paged list with every match, since the
   // result set is small and ranking across pages would be meaningless.
   const search = query ? await runSearch(supabase, query, cuisine) : null
-  const page = search ? null : await fetchRecipePage({ cuisine, subcategory })
+  const page = search ? null : await fetchRecipePage({ cuisine, subcategory }).catch(() => EMPTY_PAGE)
 
   return (
     <>
       <SiteNav />
-      <main className="page-wrap flex flex-col gap-8 py-10 lg:py-14">
+      <main className="page-wrap flex flex-col gap-5 py-8 sm:gap-8 sm:py-10 lg:py-14">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div className="flex flex-col gap-3">
             <h1 className="font-display text-[clamp(40px,5vw,64px)] leading-none">Recipes</h1>
@@ -77,7 +87,7 @@ export default async function RecipesPage({
           {/* The other two ways in also live in the nav's Recipes menu, but that
               menu is a Radix trigger and does nothing without JavaScript. These
               are plain links, so the globe and the spinner are never unreachable. */}
-          <nav aria-label="Other ways to browse" className="flex flex-wrap gap-3">
+          <nav aria-label="Other ways to browse" className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap">
             <Link href="/recipes/by-cuisine" className={wayIn}>
               Browse on the globe
             </Link>
@@ -150,6 +160,11 @@ export default async function RecipesPage({
       <SiteFooter />
     </>
   )
+}
+
+/** A repeated parameter (?q=a&q=b) arrives as an array; the first one wins. */
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value
 }
 
 async function runSearch(

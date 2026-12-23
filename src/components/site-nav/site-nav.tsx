@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { signOut } from "@/app/login/actions"
 import { scenes } from "@/components/home/logos"
-import { isAdmin } from "@/lib/auth"
+import { viewerIsAdmin } from "@/lib/recipe-browse"
 import { createClient } from "@/lib/supabase/server"
 
 import { recipeItems, stockEverything, stockSections } from "./links"
@@ -37,7 +37,7 @@ export async function SiteNav() {
   // into Log out so it is clear a session is open.
   const supabase = await createClient()
   const { data } = await supabase.auth.getUser()
-  const signedIn = isAdmin(data.user?.email)
+  const signedIn = viewerIsAdmin(data.user?.email)
 
   const items: StaggeredMenuItem[] = [
     ...baseItems,

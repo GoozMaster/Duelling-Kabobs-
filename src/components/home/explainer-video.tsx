@@ -9,8 +9,8 @@ import s from "./home.module.css";
  *
  * Native controls, always: they are keyboard- and screen-reader-accessible
  * for free, and they keep working before hydration or with JavaScript off. The
- * one piece of cartoon hardware on top is a big play button over the poster,
- * sized so it never covers the controls bar — without JavaScript it simply
+ * one piece of cartoon hardware on top is a big play button on the poster,
+ * placed so it never covers the controls bar — without JavaScript it simply
  * does nothing and the native play button underneath still works.
  *
  * Never autoplays. It has a narrator, and a page that starts talking at you is

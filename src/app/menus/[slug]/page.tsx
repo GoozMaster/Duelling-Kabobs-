@@ -9,7 +9,7 @@ import gardenCss from "@/components/garden/garden-page.module.css"
 import { RecipeCard } from "@/components/recipe-card"
 import { SiteFooter } from "@/components/site-footer/site-footer"
 import { SiteNav } from "@/components/site-nav/site-nav"
-import { menuBySlug, specialMenus } from "@/lib/special-menus"
+import { menuBySlug } from "@/lib/special-menus"
 import { veganEntryFor, veganReason, type VeganEntry } from "@/lib/vegan-menu"
 import { createClient } from "@/lib/supabase/server"
 
@@ -20,10 +20,6 @@ const VEGAN_FILTERS: { key: string; label: string; kinds: VeganEntry["kind"][] }
   { key: "written", label: "Vegan as written", kinds: ["written"] },
   { key: "swap", label: "Vegan with a simple swap", kinds: ["option", "swap"] },
 ]
-
-export function generateStaticParams() {
-  return specialMenus.map(({ slug }) => ({ slug }))
-}
 
 export async function generateMetadata({
   params,
@@ -113,29 +109,28 @@ export default async function SpecialMenuPage({
           </nav>
         )}
 
-        {[{ recipes: visible }].map((section) => (
-          <section key={active?.key ?? "all"} className="flex flex-col gap-4">
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {section.recipes.map((recipe) => {
-                const entry = menu.showReasons ? veganEntryFor(recipe.title) : undefined
-                return (
-                  <li key={recipe.id}>
-                    <RecipeCard
-                      id={recipe.id}
-                      title={recipe.title}
-                      cuisine={recipe.cuisine}
-                      note={
-                        entry ? (
-                          <span className="text-[14px] leading-snug">{veganReason(entry)}</span>
-                        ) : undefined
-                      }
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ))}
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((recipe) => {
+            const entry = menu.showReasons ? veganEntryFor(recipe.title) : undefined
+            // The intro explains "vegan as written" once, so those cards stay bare.
+            const reason =
+              entry && (entry.note || entry.kind !== "written") ? veganReason(entry) : null
+            return (
+              <li key={recipe.id}>
+                <RecipeCard
+                  id={recipe.id}
+                  title={recipe.title}
+                  cuisine={recipe.cuisine}
+                  note={
+                    reason ? (
+                      <span className="text-[14px] leading-snug">{reason}</span>
+                    ) : undefined
+                  }
+                />
+              </li>
+            )
+          })}
+        </ul>
 
         <Link
           href="/recipes"

@@ -15,21 +15,9 @@ export const metadata: Metadata = {
 }
 
 /**
- * Static, and no longer by accident. This route was dynamic because it read
- * `?face=` to turn the globe without JavaScript; when the face toggles went,
- * so did the last per-request input, and Next started prerendering it. The
- * `searchParams` prop outlived the code that used it and was the only thing
- * still implying otherwise.
- *
- * Five minutes, matching `/recipes/surprise`, because the page shows counts.
- * Prerendered once, "35 recipes" would keep saying 35 after the 36th was
- * added — a number that is wrong is worse than a number that is late, and it
- * would be wrong until someone happened to deploy.
- *
- * This line is only load-bearing while the route stays static. It is inert on
- * a dynamic route, which is how the home page ended up with one that did
- * nothing, so anything added below that reads cookies takes this with it: the
- * queries here go through the cookie-free public client for that reason.
+ * The page itself renders per request, because the nav reads the session. This
+ * lets the counts, read through the cookie-free client, be reused for up to
+ * five minutes. Saving a recipe clears them at once.
  */
 export const revalidate = 300
 
@@ -55,7 +43,7 @@ export default async function ByCuisinePage() {
             way to pick a cuisine, so the tiles come first there. */}
         <div className={s.layout}>
           <div className={s.globeSlot}>
-            <Globe face="old" counts={counts} />
+            <Globe counts={counts} />
           </div>
           <div className={s.tilesSlot}>
             <CuisineTiles counts={counts} />

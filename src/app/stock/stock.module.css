@@ -44,6 +44,11 @@
   --glow-cool: #bfe6ff;
 }
 
+/* The pantry's list is the long one, so its cupboard is drawn bigger beside it. */
+:global(#pantry) .art {
+  max-width: 440px;
+}
+
 .artWrap {
   display: flex;
   flex-direction: column;
@@ -52,8 +57,10 @@
 
 .artCaption {
   color: var(--sk-ink-muted);
-  font-size: 0.75rem;
+  font-size: 1rem;
   text-align: center;
+  /* The drawing is a button, and buttons are Title Case. This is a sentence. */
+  text-transform: none;
 }
 
 .emptyText {

@@ -141,6 +141,7 @@ export function Spinner({ recipes }: { recipes: Recipe[] }) {
             type="button"
             className={`${s.btn} ${winner ? "" : s.btnPrimary} ${winner ? "" : s.btnBig}`}
             aria-disabled={spinning}
+            data-track="surprise_spin"
             onClick={pick}
           >
             {label}

@@ -64,8 +64,9 @@ export async function saveRecipe(draft: DraftRecipe): Promise<SaveRecipeResult> 
     return { ok: false, error: error.message }
   }
 
-  revalidatePath("/admin/recipes")
-  revalidatePath("/recipes")
+  // Everything: titles and counts show on the home page, the globe, the
+  // spinner, the menus and the recipe itself.
+  revalidatePath("/", "layout")
 
   return { ok: true, id: data as string }
 }
@@ -157,6 +158,6 @@ export async function addCuisine(name: string): Promise<SaveRecipeResult> {
     return { ok: false, error: error.message }
   }
 
-  revalidatePath("/admin/recipes")
+  revalidatePath("/", "layout")
   return { ok: true, id: trimmed }
 }

@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 
+import { type Batch, scaleIngredient } from "@/lib/batch"
+
 export type MarkedIngredient = {
   id: string
   name: string
@@ -24,6 +26,8 @@ type Props = {
   totalRequired: number
   /** True when the viewer's saved pantry counted, not just the base staples. */
   usedPantry: boolean
+  /** Set when this recipe can be resized; adds the batch slider. */
+  batch?: Batch | null
 }
 
 /**
@@ -48,8 +52,9 @@ type Props = {
  * cannot stop you cooking, so colouring them "need it" would pad the shopping
  * list with things you do not need to buy.
  */
-export function IngredientList({ groups, have, totalRequired, usedPantry }: Props) {
+export function IngredientList({ groups, have, totalRequired, usedPantry, batch = null }: Props) {
   const [showing, setShowing] = useState(false)
+  const [making, setMaking] = useState(batch?.makes ?? 0)
 
   const short = totalRequired - have
   const count = groups.reduce((sum, group) => sum + group.items.length, 0)
@@ -76,6 +81,8 @@ export function IngredientList({ groups, have, totalRequired, usedPantry }: Prop
         </p>
       ) : (
         <>
+          {batch && <BatchSlider batch={batch} making={making} onChange={setMaking} />}
+
           {/* A switch with nothing to check against is a control that does
               nothing, so it only appears once there is a list to colour in. */}
           <div className="flex flex-col gap-2 border-b-2 border-[var(--sk-outline)]/15 px-5 py-3">
@@ -167,7 +174,9 @@ export function IngredientList({ groups, have, totalRequired, usedPantry }: Prop
                       />
                       <span className="flex flex-col gap-0.5">
                         <span className="flex items-baseline justify-between gap-3">
-                          <span>{item.name}</span>
+                          <span>
+                            {batch ? scaleIngredient(item.name, making / batch.makes) : item.name}
+                          </span>
                           {marked ? (
                             <span
                               className="shrink-0 text-sm font-semibold"
@@ -203,5 +212,52 @@ export function IngredientList({ groups, have, totalRequired, usedPantry }: Prop
         </>
       )}
     </section>
+  )
+}
+
+/** Drag for a smaller or bigger batch; every weight below follows. */
+function BatchSlider({
+  batch,
+  making,
+  onChange,
+}: {
+  batch: Batch
+  making: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <div className="flex flex-col gap-1.5 border-b-2 border-[var(--sk-outline)]/15 px-5 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor="batch-size" className="text-base font-semibold">
+          How many {batch.noun}?
+        </label>
+        <output htmlFor="batch-size" className="font-display text-3xl leading-none tabular-nums">
+          {making}
+        </output>
+      </div>
+      <input
+        id="batch-size"
+        type="range"
+        min={batch.min}
+        max={batch.max}
+        step={batch.step}
+        value={making}
+        aria-valuetext={`${making} ${batch.noun}`}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="focus-visible:ring-ring/50 h-8 w-full cursor-pointer rounded-[var(--sk-radius-pill)] accent-[var(--sk-teal)] focus-visible:ring-[3px] focus-visible:outline-none"
+      />
+      <p className="text-muted-foreground text-[15px]">{batch.note}</p>
+      {/* Always takes its space, so the list does not jump mid-drag. */}
+      <button
+        type="button"
+        onClick={() => onChange(batch.makes)}
+        disabled={making === batch.makes}
+        className="focus-visible:ring-ring/50 w-fit rounded-sm text-[15px] font-semibold normal-case underline underline-offset-4 focus-visible:ring-[3px] focus-visible:outline-none disabled:no-underline"
+      >
+        {making === batch.makes
+          ? `This is the original batch of about ${batch.makes}`
+          : `Back to the original ${batch.makes}`}
+      </button>
+    </div>
   )
 }

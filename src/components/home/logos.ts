@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 
 import americanBurger from "@/assets/logos/american-burger.jpg";
-import chineseNoodles from "@/assets/logos/chinese-noodles.jpg";
 import downWithHunger from "@/assets/logos/down-with-hunger.png";
 import downWithHungerMark from "@/assets/logos/down-with-hunger-mark.png";
 import duellingKebabs from "@/assets/logos/duelling-kebabs.png";
@@ -33,7 +32,6 @@ export const badges = {
   japanese: japaneseSushi,
   persian: persianKebab,
   french: frenchBaker,
-  chinese: chineseNoodles,
   american: americanBurger,
   latin: latinTaco,
   indian: indianTurban,

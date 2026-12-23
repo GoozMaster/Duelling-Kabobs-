@@ -192,7 +192,7 @@ export function RecipeForm({ draft: initialDraft, cuisines: initialCuisines, mod
         />
       </div>
 
-      {draft.needsReview && (
+      {initialDraft.needsReview && (
         <label className="border-border flex items-center gap-2 rounded-[var(--sk-radius-sm)] border px-3 py-2 text-sm">
           <input
             type="checkbox"

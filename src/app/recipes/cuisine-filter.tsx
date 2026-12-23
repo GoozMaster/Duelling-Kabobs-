@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useEffect, useRef } from "react"
 
 type Props = {
   counts: Array<{ name: string; count: number }>
@@ -12,7 +13,7 @@ type Props = {
 }
 
 const base =
-  "inline-flex items-center gap-2 rounded-[var(--sk-radius-pill)] border-2 border-[var(--sk-outline)] px-4 py-1.5 text-[15px] font-semibold transition-[box-shadow,transform] duration-100 ease-[var(--sk-ease-press)]"
+  "inline-flex shrink-0 items-center gap-2 rounded-[var(--sk-radius-pill)] border-2 border-[var(--sk-outline)] px-4 py-1.5 text-[15px] font-semibold transition-[box-shadow,transform] duration-100 ease-[var(--sk-ease-press)]"
 
 const idle = "bg-card hover:-translate-y-0.5 shadow-[var(--sk-shadow-press)]"
 const selected = "bg-primary text-primary-foreground shadow-[var(--sk-shadow-sticker)]"
@@ -22,9 +23,24 @@ const empty = "bg-card text-muted-foreground opacity-50"
  * The filter chips toggle cuisine selection. Click to select, click again to
  * revert to "All". Links handle the initial navigation and work with the back
  * button; the client-side toggle happens in the click handler.
+ *
+ * On phones the chips are one row that scrolls sideways out to the screen
+ * edges, so the recipes start higher up the page.
  */
 export function CuisineFilter({ counts, total, active, query = "" }: Props) {
   const router = useRouter()
+  const row = useRef<HTMLElement>(null)
+
+  // Keep the chosen chip in view when the row scrolls. Only the row moves:
+  // scrollIntoView could move the page as well.
+  useEffect(() => {
+    const nav = row.current
+    const chip = nav?.querySelector<HTMLElement>("[aria-current]")
+    if (!nav || !chip) return
+    const offset = chip.getBoundingClientRect().left - nav.getBoundingClientRect().left
+    nav.scrollLeft += offset - (nav.clientWidth - chip.offsetWidth) / 2
+  }, [active])
+
   const q = query ? `q=${encodeURIComponent(query)}` : ""
   const allHref = q ? `/recipes?${q}` : "/recipes"
 
@@ -37,7 +53,11 @@ export function CuisineFilter({ counts, total, active, query = "" }: Props) {
   }
 
   return (
-    <nav aria-label="Filter by cuisine" className="flex flex-wrap gap-2">
+    <nav
+      ref={row}
+      aria-label="Filter by cuisine"
+      className="-mx-[var(--sk-gutter)] -my-2 flex gap-2 overflow-x-auto px-[var(--sk-gutter)] py-2 [scrollbar-width:none] sm:m-0 sm:flex-wrap sm:overflow-visible sm:p-0"
+    >
       <Link
         href={allHref}
         aria-current={active ? undefined : "page"}
