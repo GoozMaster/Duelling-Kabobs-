@@ -303,12 +303,6 @@
     center / 18px no-repeat;
 }
 
-.tourGrid .player,
-.tourGrid .covers {
-  width: 100%;
-  max-width: 960px;
-}
-
 @media (max-width: 960px) {
   .covers {
     grid-template-columns: 1fr;
@@ -334,21 +328,18 @@
   height: 100%;
 }
 
-/* Centred, and small enough to clear the native controls bar underneath.
-   The ink here is literal hex, not --sk-outline: the button sits on the
+/* Bottom left, on the poster's empty rays, so nothing covers the artwork. The
+   button stops short of the native controls bar, which stays usable. The ink here is literal hex, not --sk-outline: the button sits on the
    video's poster, a daytime frame that never re-themes. */
 .play {
   position: absolute;
-  inset: 0;
+  inset: 0 0 72px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
   gap: var(--sk-space-4);
-  padding: 0;
+  padding: 0 0 0 clamp(14px, 2.4vw, 32px);
   border: 0;
-  /* The thumbnail: a plain white card over the poster until play is pressed. */
-  background: #ffffff;
+  background: transparent;
   cursor: pointer;
   font: inherit;
 }
@@ -378,13 +369,16 @@
 
 .playLabel {
   font-family: var(--sk-font-display);
-  font-size: clamp(28px, 4.2vw, 56px);
+  font-size: clamp(24px, 3.2vw, 42px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
+  text-align: left;
+  /* Two lines, to stay inside the empty left third. */
+  max-width: 6em;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--sk-yellow);
-  /* Yellow on white needs a navy keyline to read. */
+  /* Yellow on cream needs a navy keyline to read. */
   -webkit-text-stroke: 2px #16233f;
   paint-order: stroke fill;
   text-shadow: 3px 3px 0 #16233f;

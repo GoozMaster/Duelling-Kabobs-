@@ -65,8 +65,8 @@ export function RecipeGrid({
         setHasMore(page.hasMore)
         setIsAdmin(page.isAdminViewer)
       } catch {
+        // hasMore stays true, so the button is still there to try again with.
         setError("Could not load more recipes.")
-        setHasMore(false)
       } finally {
         loadingRef.current = false
       }
@@ -120,7 +120,7 @@ export function RecipeGrid({
               title={recipe.title}
               cuisine={recipe.cuisine}
               /* Admin-only. Every imported recipe is flagged, so showing this
-                 publicly would put a "needs review" badge on all 126. */
+                 publicly would put a "needs review" badge on nearly all of them. */
               meta={
                 isAdmin && recipe.needs_review ? (
                   <Badge variant="destructive">Needs review</Badge>

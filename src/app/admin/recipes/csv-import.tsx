@@ -22,6 +22,8 @@ export function CsvImport() {
 
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
+    // Cleared so choosing the same file again, once it is fixed, fires again.
+    event.target.value = ""
     if (!file) return
 
     setError(null)

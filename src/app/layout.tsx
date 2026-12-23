@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Geist, Geist_Mono, Luckiest_Guy } from "next/font/google";
+import { Fredoka, Geist_Mono, Luckiest_Guy } from "next/font/google";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -10,14 +10,11 @@ import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
+// Only the admin import help shows code, so visitors never download this one.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // Springfield Kitchen's two faces. The design system loads them from Google
@@ -59,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${luckiestGuy.variable} ${fredoka.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${luckiestGuy.variable} ${fredoka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

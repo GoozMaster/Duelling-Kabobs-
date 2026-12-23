@@ -13,9 +13,16 @@
     -1px 1px 0 #ffffff;
 }
 
+/* A paragraph this long needs its own ground: the clouds, sun and hills all
+   pass behind it. */
 .blurb {
+  margin-top: var(--sk-space-2);
+  padding: 14px 20px;
+  border: 3px solid var(--sk-outline);
+  border-radius: var(--sk-radius-lg);
+  background: #fdf6e3;
   color: #16233f;
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.85);
+  box-shadow: var(--sk-shadow-press);
 }
 
 /* Section headings and the exit link can end up over green hills, so they

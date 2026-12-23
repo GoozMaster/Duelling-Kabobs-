@@ -6,10 +6,11 @@ import { SiteFooter } from "@/components/site-footer/site-footer"
 import { SiteNav } from "@/components/site-nav/site-nav"
 import { CuisineArt } from "@/components/cuisine-art"
 import { Badge } from "@/components/ui/badge"
+import { batchFor } from "@/lib/batch"
 import { parseInstructions } from "@/lib/instructions"
 import { markIngredients } from "@/lib/matching"
 import { viewerIsAdmin } from "@/lib/recipe-browse"
-import { instagramPost, youtubeId } from "@/lib/recipe-media"
+import { instagramPost, safeImageUrl, youtubeId } from "@/lib/recipe-media"
 import { groupIngredients, sourceLink } from "@/lib/recipes"
 import { videoFromSource } from "@/lib/source-video"
 import { veganEntryFor, veganReason, veganSwapFor } from "@/lib/vegan-menu"
@@ -115,10 +116,28 @@ export default async function RecipeDetailPage({
   const instagram = youtubeId(youtubeUrl) ? null : instagramPost(youtubeUrl)
   const instagramAside = Boolean(instagram) && !isStub
 
+  // An empty media slot (which only the admin sees, as an editor) does not
+  // count: the title keeps the full width then.
+  const hasMedia = Boolean(
+    youtubeId(youtubeUrl) || instagram || safeImageUrl(recipe.image_url),
+  )
+
   return (
     <>
       <SiteNav />
       <main className="page-wrap flex flex-col gap-10 py-10 lg:gap-14 lg:py-14">
+        {/* On wide screens the title and the video share a row, so neither
+            leaves an empty strip beside it. */}
+        <div
+          className={`grid gap-10 ${
+            hasMedia
+              ? `lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center lg:gap-14 ${
+                  instagramAside ? "xl:grid-cols-1" : ""
+                }`
+              : ""
+          }`}
+        >
+        <div className="flex min-w-0 flex-col gap-8">
         <header className="flex flex-col gap-6">
           {/* Kept despite the nav: this walks up the hierarchy to the listing,
               which the nav's wordmark (home) does not do. */}
@@ -129,12 +148,20 @@ export default async function RecipeDetailPage({
             ← All recipes
           </Link>
 
-          <div className="flex items-center gap-5 sm:gap-8">
+          <div
+            className={`flex items-center gap-5 sm:gap-8 ${hasMedia && !instagramAside ? "lg:flex-col lg:items-start lg:gap-6" : ""}`}
+          >
             <span className="hidden size-24 shrink-0 overflow-hidden rounded-full border-4 border-[var(--sk-outline)] shadow-[var(--sk-shadow-sticker)] sm:block lg:size-32">
               <CuisineArt name={recipe.cuisine ?? "Other"} px={128} />
             </span>
             <div className="flex min-w-0 flex-col gap-4">
-              <h1 className="font-display text-[clamp(34px,5vw,68px)] leading-[0.95] text-balance">
+              <h1
+                className={`font-display leading-[0.95] text-balance ${
+                  hasMedia && !instagramAside
+                    ? "text-[clamp(34px,5vw,52px)] lg:text-[clamp(34px,3.6vw,52px)]"
+                    : "text-[clamp(34px,5vw,68px)]"
+                }`}
+              >
                 {recipe.title}
               </h1>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
@@ -182,7 +209,7 @@ export default async function RecipeDetailPage({
                     )}
                   </span>
                 )}
-                {/* Admin-only: all 126 imported recipes carry this flag, so
+                {/* Admin-only: the imported recipes carry this flag, so
                     showing it publicly would stamp "needs review" across the
                     whole site. */}
                 {isAdmin && recipe.needs_review && (
@@ -207,6 +234,7 @@ export default async function RecipeDetailPage({
             </Link>
           </aside>
         )}
+        </div>
 
         <RecipeMedia
           id={recipe.id}
@@ -216,6 +244,7 @@ export default async function RecipeDetailPage({
           imageUrl={recipe.image_url}
           instagramAside={instagramAside}
         />
+        </div>
 
         {isAdmin && (
           <AdminBar
@@ -264,10 +293,11 @@ export default async function RecipeDetailPage({
                 have={have}
                 totalRequired={totalRequired}
                 usedPantry={pantry.usedPantry}
+                batch={batchFor(recipe.id)}
               />
             </div>
 
-            <section aria-labelledby="method-title" className="flex flex-col gap-6">
+            <section aria-labelledby="method-title" className="flex min-w-0 flex-col gap-6">
               <h2 id="method-title" className="font-display text-[clamp(28px,3vw,40px)] leading-none">
                 Method
               </h2>

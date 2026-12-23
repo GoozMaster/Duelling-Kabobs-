@@ -153,8 +153,25 @@ export async function commitCsvImport(
     }
 
     resolved.set(name, name)
-    summary.cuisinesCreated.push(name)
+    // So a later row spelling it "thai" reuses the "Thai" just created.
+    existingCuisines.push(name)
+    // 23505 means it was already there, which is fine but not a creation.
+    if (!error) summary.cuisinesCreated.push(name)
   }
+
+  // A CSV has no source column and save_recipe writes whatever it is given, so
+  // replacing a recipe has to hand its existing link back or it is wiped.
+  const overwriteIds = toWrite.flatMap((row) =>
+    row.decision === "overwrite" && row.overwriteId ? row.overwriteId : [],
+  )
+  const { data: sourceRows, error: sourceError } = await supabase
+    .from("recipes")
+    .select("id, source_url")
+    .in("id", overwriteIds)
+  if (sourceError) {
+    return { ok: false, error: `Nothing was imported: ${sourceError.message}` }
+  }
+  const savedSource = new Map(sourceRows.map((row) => [row.id, row.source_url]))
 
   for (const row of toWrite) {
     const cuisine = row.draft.cuisine ? (resolved.get(row.draft.cuisine) ?? null) : null
@@ -167,7 +184,9 @@ export async function commitCsvImport(
       p_cuisine: cuisine as string,
       p_needs_review: true,
       p_ingredients: ingredientsPayload(row.draft.ingredients),
-      p_source_url: row.draft.sourceUrl as string,
+      p_source_url: (row.draft.sourceUrl ??
+        savedSource.get(row.overwriteId ?? "") ??
+        null) as string,
     })
 
     if (error) {
@@ -182,8 +201,7 @@ export async function commitCsvImport(
     }
   }
 
-  revalidatePath("/admin/recipes")
-  revalidatePath("/recipes")
+  revalidatePath("/", "layout")
 
   return { ok: true, summary }
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState, useTransition } from "react"
+import { useState, useTransition } from "react"
 
 import { CookingAnimation } from "@/components/home/cooking-animation"
 import { RecipeCard } from "@/components/recipe-card"
@@ -22,20 +22,32 @@ export function SearchPanel({ isAdmin, initial }: Props) {
   const [results, setResults] = useState<FindRecipesResult>(initial)
   const [pending, startTransition] = useTransition()
 
-  // Re-matches whenever the ingredient list changes. The admin's pantry is
-  // already folded in server-side, so an empty list is still a real query.
-  useEffect(() => {
+  const [error, setError] = useState<string | null>(null)
+
+  // Re-matches whenever the ingredient list changes, and only then: the first
+  // answer arrives with the page. The admin's pantry is folded in server-side,
+  // so an empty list is still a real query.
+  function match(next: string[]) {
+    const previous = typed
+    setTyped(next)
+    setError(null)
     startTransition(async () => {
-      setResults(await findRecipes(typed))
+      try {
+        setResults(await findRecipes(next))
+      } catch {
+        // Put the list back, so the chips never claim an answer they are not in.
+        setTyped(previous)
+        setError("Could not match recipes just now. Please try again.")
+      }
     })
-  }, [typed])
+  }
 
   function addDraft() {
     const value = draft.trim()
     if (!value) return
     // Case-insensitive de-dupe: "Onion" and "onion" are one ingredient.
     if (!typed.some((t) => t.toLowerCase() === value.toLowerCase())) {
-      setTyped((current) => [...current, value])
+      match([...typed, value])
     }
     setDraft("")
   }
@@ -105,9 +117,7 @@ export function SearchPanel({ isAdmin, initial }: Props) {
               <li key={item}>
                 <button
                   type="button"
-                  onClick={() =>
-                    setTyped((current) => current.filter((t) => t !== item))
-                  }
+                  onClick={() => match(typed.filter((t) => t !== item))}
                   className="border-border bg-primary text-primary-foreground focus-visible:ring-ring/50 inline-flex items-center gap-1.5 rounded-[var(--sk-radius-pill)] border-2 px-3 py-1 text-[15px] font-semibold focus-visible:ring-[3px] focus-visible:outline-none"
                   aria-label={`Remove ${item}`}
                 >
@@ -117,6 +127,12 @@ export function SearchPanel({ isAdmin, initial }: Props) {
               </li>
             ))}
           </ul>
+        )}
+
+        {error && (
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
         )}
 
         <p className="text-muted-foreground text-sm">

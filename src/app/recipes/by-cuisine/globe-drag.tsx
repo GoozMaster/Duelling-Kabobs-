@@ -7,7 +7,9 @@ import { feature } from "topojson-client"
 import type { Topology } from "topojson-specification"
 
 import { usePrefersReducedMotion } from "@/components/home/use-scroll-frame"
-import { GLOBE_FACES, type GlobeFace, cuisineForCountry } from "@/lib/cuisine-geography"
+import { GLOBE_ROTATION, cuisineForCountry } from "@/lib/cuisine-geography"
+
+import { roundedContext } from "./rounded-context"
 
 /**
  * Makes the server-rendered globe turn.
@@ -37,32 +39,9 @@ type Layer = {
   countries: Map<string, GeoPermissibleObjects>
 }
 
-/** Matches the server's rounding so taking over cannot shift anything. */
-function roundedContext() {
-  let d = ""
-  return {
-    beginPath() {},
-    moveTo(x: number, y: number) {
-      d += `M${x.toFixed(2)},${y.toFixed(2)}`
-    },
-    lineTo(x: number, y: number) {
-      d += `L${x.toFixed(2)},${y.toFixed(2)}`
-    },
-    arc() {},
-    closePath() {
-      d += "Z"
-    },
-    result() {
-      const out = d
-      d = ""
-      return out
-    },
-  }
-}
-
-export function GlobeDrag({ face }: { face: GlobeFace }) {
+export function GlobeDrag() {
   const reduced = usePrefersReducedMotion()
-  const rotation = useRef<[number, number]>([...GLOBE_FACES[face].rotate])
+  const rotation = useRef<[number, number]>([...GLOBE_ROTATION])
 
   useEffect(() => {
     // Undecided or opted out: do nothing at all, and in particular do not
@@ -243,10 +222,22 @@ export function GlobeDrag({ face }: { face: GlobeFace }) {
         } catch {
           // Already released, or never captured.
         }
-        svg.style.cursor = ""
+        svg.style.cursor = "grab"
       }
-      // `dragging` is left set for the click handler below to read, and cleared
-      // there — the click fires after pointerup.
+      // `dragging` stays set for the click handler below to read, since a click
+      // fires straight after pointerup. Touch drags end without one, so it is
+      // also cleared here; otherwise the globe would freeze and swallow the
+      // next tap.
+      window.setTimeout(() => {
+        dragging = false
+      }, 0)
+    }
+
+    /** The browser took the gesture over, to scroll the page. No click follows. */
+    const onPointerCancel = () => {
+      pressed = false
+      dragging = false
+      svg.style.cursor = "grab"
     }
 
     /**
@@ -292,7 +283,7 @@ export function GlobeDrag({ face }: { face: GlobeFace }) {
     svg.addEventListener("pointerdown", onPointerDown)
     svg.addEventListener("pointermove", onPointerMove)
     svg.addEventListener("pointerup", onPointerUp)
-    svg.addEventListener("pointercancel", onPointerUp)
+    svg.addEventListener("pointercancel", onPointerCancel)
     svg.addEventListener("pointerenter", enter)
     svg.addEventListener("pointerleave", resume)
     svg.addEventListener("focusin", pause)
@@ -311,7 +302,7 @@ export function GlobeDrag({ face }: { face: GlobeFace }) {
       svg.removeEventListener("pointerdown", onPointerDown)
       svg.removeEventListener("pointermove", onPointerMove)
       svg.removeEventListener("pointerup", onPointerUp)
-      svg.removeEventListener("pointercancel", onPointerUp)
+      svg.removeEventListener("pointercancel", onPointerCancel)
       svg.removeEventListener("pointerenter", enter)
       svg.removeEventListener("pointerleave", resume)
       svg.removeEventListener("focusin", pause)

@@ -5,6 +5,8 @@
  * flows, so everything here is pure and takes its data as arguments.
  */
 
+import type { BASE_STAPLES } from "@/lib/pantry"
+
 /**
  * The qualifier list exactly as the spec gives it. Kept verbatim and separate
  * from the additions below, so the deviation stays visible.
@@ -134,23 +136,59 @@ export function normalizeIngredient(raw: string): string {
   return kept.join(" ").trim()
 }
 
-/** The last token — what the ingredient actually *is*. */
-export function headNoun(normalized: string): string {
-  const tokens = normalized.split(" ").filter(Boolean)
-  return tokens[tokens.length - 1] ?? ""
+/** Answers "does this pantry entry cover that (normalised) ingredient?" */
+export type PantryMatcher = (ingredient: string) => boolean
+
+function phraseMatcher(phrase: string): PantryMatcher {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const pattern = new RegExp(`(^| )${escaped}( |$)`)
+  return (ingredient) => pattern.test(ingredient)
 }
 
-function containsPhrase(haystack: string, phrase: string): boolean {
-  if (!phrase) return false
-  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  return new RegExp(`(^| )${escaped}( |$)`).test(haystack)
+/**
+ * What each assumed staple really covers.
+ *
+ * The staples are single words that also turn up inside other foods, and unlike
+ * something a person typed they apply to everybody, so the loose whole-word
+ * rule told every visitor they already had bell peppers, peanut butter and
+ * coconut milk. `not` lists the foods that only share the word.
+ *
+ * Cooking oil has the opposite problem: no recipe says "general cooking oil",
+ * so it covered nothing at all. It is listed by the oils it stands for. Olive,
+ * sesame and chili oil are bought for their flavour and are not among them.
+ */
+const STAPLE_RULES: Record<(typeof BASE_STAPLES)[number], { is: RegExp; not?: RegExp }> = {
+  Salt: { is: /\bsalt\b/, not: /\b(low|no) salt\b|\bsalt (packed )?anchovy\b/ },
+  Pepper: {
+    is: /\bpepper\b/,
+    not: /\b(red|green|yellow|orange|bell|chil[ie]|jalapeno|cayenne|aleppo) pepper\b|\bpepper (flake|jelly)\b/,
+  },
+  Butter: { is: /\bbutter\b/, not: /\b(peanut|almond|cashew|nut|cocoa|apple) butter\b/ },
+  Milk: {
+    is: /\bmilk\b/,
+    not: /\b(coconut|almond|oat|soy|rice|cashew|evaporated|condensed) milk\b|\bmilk (chocolate|yogurt|powder|alternative)\b/,
+  },
+  Eggs: { is: /\begg\b/, not: /\begg noodle\b/ },
+  Water: {
+    is: /\bwater\b/,
+    not: /\b(rose|blossom|coconut) water\b|\bwater chestnut\b|\b(saffron|noodle|pasta|stock|paste)\b/,
+  },
+  "General cooking oil": {
+    is: /^oil\b|\b(cooking|vegetable|canola|neutral|sunflower|rapeseed|grape ?seed) oil\b/,
+  },
+}
+
+/** Undefined for anything that is not one of the assumed staples, by exact name. */
+function stapleMatcher(entry: string): PantryMatcher | undefined {
+  const rule = (STAPLE_RULES as Record<string, { is: RegExp; not?: RegExp } | undefined>)[entry]
+  return rule && ((ingredient) => rule.is.test(ingredient) && !rule.not?.test(ingredient))
 }
 
 /**
  * Whether a pantry list covers one recipe ingredient.
  *
  * A pantry entry counts when it appears as a whole-word phrase anywhere in the
- * ingredient name.
+ * ingredient name. The assumed staples are the exception; see STAPLE_RULES.
  *
  * WHY THE HEAD-NOUN RULE IS GONE. This used to additionally require the entry
  * to cover the ingredient's last word, to stop "oil- or salt-packed anchovy
@@ -167,7 +205,7 @@ function containsPhrase(haystack: string, phrase: string): boolean {
  * highlights each ingredient as had or needed, so an over-eager match is
  * visible before you shop rather than discovered in the kitchen.
  */
-export function isOnHand(ingredientName: string, pantryNormalized: string[]): boolean {
+export function isOnHand(ingredientName: string, pantry: PantryMatcher[]): boolean {
   const ingredient = normalizeIngredient(ingredientName)
   if (!ingredient) return false
 
@@ -176,45 +214,18 @@ export function isOnHand(ingredientName: string, pantryNormalized: string[]): bo
   const alternatives = ingredient.split(/\s+or\s+/).filter(Boolean)
 
   return alternatives.some((alternative) =>
-    pantryNormalized.some((entry) => containsPhrase(alternative, entry)),
+    pantry.some((covers) => covers(alternative)),
   )
 }
 
-export type MatchIngredient = {
-  name: string
-  required: boolean
-}
-
-export type MatchRecipe<T> = {
-  recipe: T
-  missing: string[]
-}
-
-/**
- * Buckets recipes by how many *required* ingredients are absent.
- *
- * Optional ingredients never disqualify a recipe, per spec — a missing garnish
- * does not stop you cooking.
- */
-export function matchRecipes<T>(
-  recipes: Array<{ recipe: T; ingredients: MatchIngredient[] }>,
-  pantry: string[],
-): MatchRecipe<T>[] {
-  const pantryNormalized = normalizePantry(pantry)
-
-  return recipes
-    .map(({ recipe, ingredients }) => ({
-      recipe,
-      missing: ingredients
-        .filter((item) => item.required && !isOnHand(item.name, pantryNormalized))
-        .map((item) => item.name),
-    }))
-    .sort((a, b) => a.missing.length - b.missing.length)
-}
-
-/** Normalises a pantry once, for callers that then test many ingredients. */
-export function normalizePantry(pantry: string[]): string[] {
-  return pantry.map((entry) => normalizeIngredient(entry)).filter(Boolean)
+/** Prepares a pantry once, for callers that then test many ingredients. */
+export function pantryMatchers(pantry: string[]): PantryMatcher[] {
+  return pantry.flatMap((entry) => {
+    const staple = stapleMatcher(entry)
+    if (staple) return staple
+    const phrase = normalizeIngredient(entry)
+    return phrase ? phraseMatcher(phrase) : []
+  })
 }
 
 /**
@@ -228,9 +239,9 @@ export function markIngredients<T extends { name: string }>(
   ingredients: T[],
   pantry: string[],
 ): Array<T & { onHand: boolean }> {
-  const pantryNormalized = normalizePantry(pantry)
+  const matchers = pantryMatchers(pantry)
   return ingredients.map((item) => ({
     ...item,
-    onHand: isOnHand(item.name, pantryNormalized),
+    onHand: isOnHand(item.name, matchers),
   }))
 }

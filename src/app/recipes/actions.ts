@@ -39,7 +39,8 @@ export async function fetchRecipePage({
 
   const { data, error } = await query
 
-  if (error) return { recipes: [], hasMore: false }
+  // Thrown, not returned as an empty page: that would read as "no more recipes".
+  if (error) throw new Error(`Could not load recipes: ${error.message}`)
 
   return { recipes: data ?? [], hasMore: (data?.length ?? 0) === PAGE_SIZE }
 }

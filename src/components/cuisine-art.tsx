@@ -140,10 +140,6 @@ const DRAWINGS: Record<string, Drawing> = {
   },
 }
 
-export function hasCuisineArt(name: string): boolean {
-  return Boolean(badgeForCuisine(name) ?? DRAWINGS[name])
-}
-
 /**
  * Fills its parent. The parent owns the disc: its size, keyline and clip.
  * `px` is the rendered size, used only to pick the raster's resolution.

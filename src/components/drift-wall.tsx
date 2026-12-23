@@ -2,7 +2,6 @@
 
 import {
   memo,
-  type CSSProperties,
   type ReactNode,
   type Ref,
   useCallback,
@@ -13,6 +12,8 @@ import {
   useRef,
   useState,
 } from "react"
+
+import { usePrefersReducedMotion } from "@/components/home/use-scroll-frame"
 
 /**
  * Drift Wall, adapted from React Bits.
@@ -43,28 +44,10 @@ export interface DriftWallProps<T extends { id: string }> {
   items: T[]
   renderTile: (item: T) => ReactNode
   ref?: Ref<DriftWallHandle>
-  tileWidth?: number
-  tileHeight?: number
-  gap?: number
-  /** Degrees. */
-  tilt?: number
-  turn?: number
-  perspective?: number
-  depth?: number
-  /** Plane scale, so the tilted plane still covers the frame. */
-  zoom?: number
-  /** Resting drift in px per second. */
-  speed?: number
-  /** 0..1 — how much column speeds differ. */
-  variance?: number
-  /** Pointer tilt strength; 0 turns it off. */
-  parallax?: number
   /** Called with a tile's id when it is pressed and released on, even mid-spin. */
   onSelect?: (id: string) => void
   /** Fires the moment a tile is clicked, before `onSelect` follows. */
   onPress?: (id: string) => void
-  className?: string
-  style?: CSSProperties
 }
 
 type Mode = "drift" | "spin" | "brake" | "rest"
@@ -79,6 +62,18 @@ interface ColState {
   b: { t0: number; dur: number; o1: number; dir: number; dist: number } | null
 }
 
+const TILE_WIDTH = 220
+const TILE_HEIGHT = 92
+const GAP = 16
+const TILT = 12 // degrees
+const TURN = -6 // degrees
+const PERSPECTIVE = 1200
+const DEPTH = 100
+const ZOOM = 1.14 // so the tilted plane still covers the frame
+const DRIFT_SPEED = 34 // px/s at rest
+const VARIANCE = 0.45 // 0..1, how much column speeds differ
+const PARALLAX = 4 // degrees of pointer tilt per frame width
+
 const SPIN_SPEED = 2800 // px/s at full tilt, before the per-column factor
 const BRAKE_MIN = 1.2 // seconds — window the winner column may brake over
 const BRAKE_MAX = 2.0
@@ -88,18 +83,6 @@ const mod = (n: number, m: number) => ((n % m) + m) % m
 
 /** Deterministic spread in [-1, 1] — the same on server and client. */
 const spread = (index: number) => frac(index * 0.6180339887 + 0.35) * 2 - 1
-
-function usePrefersReduced() {
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const update = () => setReduced(q.matches)
-    update()
-    q.addEventListener("change", update)
-    return () => q.removeEventListener("change", update)
-  }, [])
-  return reduced
-}
 
 /** Memoised so lighting up one tile does not re-render the other few hundred. */
 const Slot = memo(function Slot<T extends { id: string }>({
@@ -142,21 +125,8 @@ export default function DriftWall<T extends { id: string }>({
   items,
   renderTile,
   ref,
-  tileWidth = 220,
-  tileHeight = 92,
-  gap = 16,
-  tilt = 12,
-  turn = -6,
-  perspective = 1200,
-  depth = 100,
-  zoom = 1.14,
-  speed = 34,
-  variance = 0.45,
-  parallax = 0.5,
   onSelect,
   onPress,
-  className,
-  style,
 }: DriftWallProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const planeRef = useRef<HTMLDivElement>(null)
@@ -166,9 +136,11 @@ export default function DriftWall<T extends { id: string }>({
   const clock = useRef(0)
   const pointer = useRef({ x: 0, y: 0 })
   const damped = useRef({ x: 0, y: 0 })
+  /** The tile the wall has stopped on, until the next spin. */
+  const landed = useRef<string | null>(null)
   const settle = useRef<{ id: string; resolve: () => void } | null>(null)
 
-  const reduced = usePrefersReduced()
+  const reduced = usePrefersReducedMotion() === true
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [activeId, setActiveId] = useState<string | null>(null)
 
@@ -185,8 +157,8 @@ export default function DriftWall<T extends { id: string }>({
   // Narrow frames get smaller tiles rather than fewer columns of cramped ones.
   const narrow = size.w > 0 && size.w < 640
   const k = narrow ? 0.74 : size.w >= 1000 ? 1.1 : 1
-  const th = Math.round(tileHeight * k)
-  const g = Math.round(gap * k)
+  const th = Math.round(TILE_HEIGHT * k)
+  const g = Math.round(GAP * k)
   const unit = th + g
   // The turned plane projects right-heavy (empty strip on the left, last column
   // clipped on the right), so it is nudged left to sit centred in the frame.
@@ -196,8 +168,8 @@ export default function DriftWall<T extends { id: string }>({
   // centre therefore lands inside the frame, so whichever column holds the
   // winner, the winner is on screen — spare off-screen columns would hide it.
   const columnCount =
-    size.w > 0 ? Math.max(2, Math.round(size.w / (zoom * (tileWidth * k + g)))) : 0
-  const colW = columnCount > 0 ? size.w / (columnCount * zoom) : 0
+    size.w > 0 ? Math.max(2, Math.round(size.w / (ZOOM * (TILE_WIDTH * k + g)))) : 0
+  const colW = columnCount > 0 ? size.w / (columnCount * ZOOM) : 0
 
   const columnItems = useMemo(() => {
     const out: T[][] = Array.from({ length: columnCount }, () => [])
@@ -220,8 +192,8 @@ export default function DriftWall<T extends { id: string }>({
   )
 
   const baseV = useMemo(
-    () => columnItems.map((_, c) => speed * (1 + variance * spread(c)) * (c % 2 === 0 ? 1 : -1)),
-    [columnItems, speed, variance],
+    () => columnItems.map((_, c) => DRIFT_SPEED * (1 + VARIANCE * spread(c)) * (c % 2 === 0 ? 1 : -1)),
+    [columnItems],
   )
 
   const spinV = useMemo(
@@ -241,10 +213,10 @@ export default function DriftWall<T extends { id: string }>({
       const m = meta[c]
       const x = (c - (meta.length - 1) / 2) * colW
       const rad = Math.PI / 180
-      const aim = -(x * Math.sin(turn * rad) + depth * Math.cos(turn * rad)) * Math.tan(tilt * rad)
+      const aim = -(x * Math.sin(TURN * rad) + DEPTH * Math.cos(TURN * rad)) * Math.tan(TILT * rad)
       return mod(m.base + index * unit + unit / 2 - aim, m.copyHeight)
     },
-    [meta, unit, colW, turn, tilt, depth],
+    [meta, unit, colW],
   )
 
   const locate = useCallback(
@@ -263,9 +235,9 @@ export default function DriftWall<T extends { id: string }>({
       const plane = planeRef.current
       if (!plane) return
       plane.style.transform =
-        `translateX(${shift}px) scale(${zoom}) rotateX(${tilt + py}deg) rotateY(${turn + px}deg) translateZ(${-depth}px)`
+        `translateX(${shift}px) scale(${ZOOM}) rotateX(${TILT + py}deg) rotateY(${TURN + px}deg) translateZ(${-DEPTH}px)`
     },
-    [zoom, tilt, turn, depth, shift],
+    [shift],
   )
 
   const writeTracks = useCallback(() => {
@@ -293,6 +265,16 @@ export default function DriftWall<T extends { id: string }>({
     writeTracks()
   }, [meta, writePlane, writeTracks])
 
+  // A resize after a spin reseeds the columns too, which would scroll the winner
+  // away. Put it back on the centre line and keep the wall still.
+  useLayoutEffect(() => {
+    const hit = landed.current === null ? null : locate(landed.current)
+    if (!hit) return
+    offsets.current[hit.c] = offsetFor(hit.c, hit.index)
+    cols.current = cols.current.map((st) => ({ ...st, mode: "rest" }))
+    writeTracks()
+  }, [locate, offsetFor, writeTracks])
+
   useEffect(() => {
     if (reduced || columnCount === 0) return
     let raf = 0
@@ -305,10 +287,9 @@ export default function DriftWall<T extends { id: string }>({
       clock.current += dt
       const now = clock.current
 
-      const maxTilt = parallax * 8
       const damp = 1 - Math.exp(-dt / 0.12)
-      damped.current.x += (pointer.current.x * maxTilt - damped.current.x) * damp
-      damped.current.y += (-pointer.current.y * maxTilt - damped.current.y) * damp
+      damped.current.x += (pointer.current.x * PARALLAX - damped.current.x) * damp
+      damped.current.y += (-pointer.current.y * PARALLAX - damped.current.y) * damp
       writePlane(damped.current.x, damped.current.y)
 
       let spinning = false
@@ -373,6 +354,7 @@ export default function DriftWall<T extends { id: string }>({
       if (!spinning && settle.current) {
         const done = settle.current
         settle.current = null
+        landed.current = done.id
         setActiveId(done.id)
         done.resolve()
       }
@@ -381,7 +363,7 @@ export default function DriftWall<T extends { id: string }>({
 
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [meta, baseV, spinV, reduced, columnCount, parallax, writePlane, writeTracks])
+  }, [meta, baseV, spinV, reduced, columnCount, writePlane, writeTracks])
 
   useImperativeHandle(
     ref,
@@ -393,9 +375,11 @@ export default function DriftWall<T extends { id: string }>({
             offsets.current[hit.c] = offsetFor(hit.c, hit.index)
             writeTracks()
           }
+          landed.current = id
           setActiveId(id)
           return Promise.resolve()
         }
+        landed.current = null
         setActiveId(null)
         return new Promise<void>((resolve) => {
           settle.current?.resolve()
@@ -417,6 +401,7 @@ export default function DriftWall<T extends { id: string }>({
           offsets.current[hit.c] = offsetFor(hit.c, hit.index)
           writeTracks()
         }
+        landed.current = id
         setActiveId(id)
       },
     }),
@@ -452,7 +437,7 @@ export default function DriftWall<T extends { id: string }>({
   }
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced || parallax <= 0) return
+    if (reduced) return
     const r = containerRef.current?.getBoundingClientRect()
     if (!r) return
     pointer.current = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }
@@ -461,7 +446,6 @@ export default function DriftWall<T extends { id: string }>({
   return (
     <div
       ref={containerRef}
-      className={className}
       aria-hidden="true"
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
@@ -472,9 +456,8 @@ export default function DriftWall<T extends { id: string }>({
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        perspective: `${perspective}px`,
+        perspective: `${PERSPECTIVE}px`,
         perspectiveOrigin: "50% 50%",
-        ...style,
       }}
     >
       <div

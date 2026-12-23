@@ -13,17 +13,9 @@ export const metadata: Metadata = {
 }
 
 /**
- * Deliberately static with a five-minute window.
- *
- * Nothing on this page differs by visitor: the randomness happens in the
- * browser after load, and no cookie is read, so the cookie-free public client
- * keeps the route prerenderable. The home page learned this the hard way —
- * adding a cookie-bound query there silently turned a static page dynamic and
- * left an `export const revalidate` that did nothing. Stated explicitly here so
- * the next person to add a query knows what they would be giving up.
- *
- * The cost is that a newly added recipe can be up to five minutes late to the
- * reel, which for a "surprise me" button is not a cost worth a dynamic render.
+ * The page itself renders per request, because the nav reads the session. This
+ * lets the recipe list, read through the cookie-free client, be reused for up
+ * to five minutes. Saving a recipe clears it at once.
  */
 export const revalidate = 300
 

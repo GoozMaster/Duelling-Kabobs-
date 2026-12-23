@@ -1,41 +1,3 @@
-/* ===================== faces ===================== */
-.faces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sk-space-2);
-}
-
-.face {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--sk-space-1) var(--sk-space-4);
-  border: 2px solid var(--sk-outline);
-  border-radius: var(--sk-radius-pill);
-  background: var(--sk-surface-raised);
-  box-shadow: var(--sk-shadow-press);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sk-ink);
-  text-decoration: none;
-  transition: transform 0.1s var(--sk-ease-press), box-shadow 0.1s var(--sk-ease-press);
-}
-
-.face:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--sk-shadow-sticker);
-}
-
-.face:focus-visible {
-  outline: 3px solid var(--sk-focus-ring);
-  outline-offset: 3px;
-}
-
-.faceOn {
-  background: var(--sk-yellow);
-  color: var(--sk-on-yellow);
-  box-shadow: var(--sk-shadow-sticker);
-}
-
 /* ===================== layout ===================== */
 /* Globe and list side by side on a wide screen, so the page uses the width it
    has instead of stacking a 520px globe over a strip of tiles. */
@@ -87,6 +49,8 @@
   height: auto;
   display: block;
   overflow: visible;
+  /* A sideways swipe turns the globe; an up or down one still scrolls the page. */
+  touch-action: pan-y;
 }
 
 .ocean {
@@ -144,7 +108,7 @@
   :focus-visible in each rule is the point of doing it this way — a mouseenter
   handler would leave keyboard users with nothing.
 
-  The list is per CUISINE, not per country, so it is seven rules rather than
+  The list is per CUISINE, not per country, so it is eight rules rather than
   forty-five. It is also complete by construction: only cuisines that appear in
   CUISINE_COUNTRIES can be rendered as a region at all, and that list is
   hardcoded, so a cuisine an admin adds later has no geography and can never be
@@ -180,6 +144,7 @@
 .stage:has([data-cuisine="Indian"]:hover) [data-cap="Indian"],
 .stage:has([data-cuisine="Mediterranean"]:hover) [data-cap="Mediterranean"],
 .stage:has([data-cuisine="Latin"]:hover) [data-cap="Latin"],
+.stage:has([data-cuisine="Persian"]:hover) [data-cap="Persian"],
 /* The focus half is gated on nothing being hovered. Someone can have the
    pointer resting on one country while tabbing to another, and without this
    the readout shows both captions and grows to two lines. The pointer is the
@@ -190,7 +155,8 @@
 .stage:not(:has(.region:hover)):has([data-cuisine="Asian"]:focus-visible) [data-cap="Asian"],
 .stage:not(:has(.region:hover)):has([data-cuisine="Indian"]:focus-visible) [data-cap="Indian"],
 .stage:not(:has(.region:hover)):has([data-cuisine="Mediterranean"]:focus-visible) [data-cap="Mediterranean"],
-.stage:not(:has(.region:hover)):has([data-cuisine="Latin"]:focus-visible) [data-cap="Latin"] {
+.stage:not(:has(.region:hover)):has([data-cuisine="Latin"]:focus-visible) [data-cap="Latin"],
+.stage:not(:has(.region:hover)):has([data-cuisine="Persian"]:focus-visible) [data-cap="Persian"] {
   display: inline;
   color: var(--sk-ink);
 }
@@ -269,12 +235,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .face,
   .region path {
     transition: none;
   }
-  .tile:hover,
-  .face:hover {
+  .tile:hover {
     transform: none;
   }
 }

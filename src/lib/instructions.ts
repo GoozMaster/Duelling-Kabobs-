@@ -1,6 +1,8 @@
 export type InstructionBlock =
   | { kind: "heading"; text: string }
   | { kind: "step"; text: string }
+  /** The first row is the header. */
+  | { kind: "table"; rows: string[][] }
 
 /**
  * Splits stored instruction text into renderable blocks.
@@ -19,6 +21,9 @@ export type InstructionBlock =
  * things to someone cooking. Guessing wrong does not look broken — it silently
  * reorders the method.
  *
+ * The one other shape is a table: neighbouring lines with " | " between their
+ * cells (the Coffee ratios). No other recipe has that in its text.
+ *
  * So: every line is rendered verbatim, and only a line that is unambiguously a
  * heading — "Step" followed by a number and nothing else but an optional title
  * — is promoted. The worst case is text that looks slightly untidy rather than
@@ -32,6 +37,14 @@ export function parseInstructions(raw: string | null | undefined): InstructionBl
   for (const line of raw.split(/\r?\n/)) {
     const text = line.trim()
     if (!text) continue
+
+    if (text.includes(" | ")) {
+      const cells = text.split(" | ").map((cell) => cell.trim())
+      const last = blocks.at(-1)
+      if (last?.kind === "table") last.rows.push(cells)
+      else blocks.push({ kind: "table", rows: [cells] })
+      continue
+    }
 
     // "Step 1", "Step 2:", "Step 3: Prepare the eggplant", "Day 1: Prepare
     // Starter" — but not "Step away from the pan" or "Steps 1-3 can be done

@@ -102,25 +102,8 @@ export function cuisineForCountry(id: string | number | undefined): string | nul
   return id === undefined ? null : (BY_ID.get(String(id))?.cuisine ?? null)
 }
 
-/**
- * The faces the globe can be turned to.
- *
- * Rotation is navigation rather than a gesture: each face is a link, so the
- * back button and a shared URL both work, which is the same reasoning the
- * cuisine filter chips are built on. The drag enhancement layers on top of
- * these without replacing them.
- */
-export const GLOBE_FACES = {
-  old: { label: "Old World", rotate: [-10, -20] as [number, number] },
-  americas: { label: "Americas", rotate: [85, -15] as [number, number] },
-  pacific: { label: "Pacific", rotate: [-115, -15] as [number, number] },
-}
-
-export type GlobeFace = keyof typeof GLOBE_FACES
-
-export function isGlobeFace(value: string | undefined): value is GlobeFace {
-  return value !== undefined && value in GLOBE_FACES
-}
+/** Where the globe starts: Europe, Africa and the Middle East facing front. */
+export const GLOBE_ROTATION: [number, number] = [-10, -20]
 
 /**
  * Flat cel fills, one per geographic cuisine.
