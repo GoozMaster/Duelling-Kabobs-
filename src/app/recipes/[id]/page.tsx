@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server"
 import { viewerPantry } from "@/lib/viewer-pantry"
 
 import { AdminBar } from "./admin-bar"
+import { AmountsTable } from "./amounts-table"
 import { IngredientList } from "./ingredient-list"
 import { MethodSteps } from "./method-steps"
 import { InstagramPlayer, RecipeMedia } from "./recipe-media"
@@ -104,6 +105,10 @@ export default async function RecipeDetailPage({
   )
 
   const blocks = parseInstructions(recipe.instructions)
+  // A recipe that is a table of amounts (Coffee) shows it where the ingredient
+  // list would be. Its ingredient rows still feed search.
+  const amounts = blocks.find((block) => block.kind === "table")
+  const method = blocks.filter((block) => block.kind !== "table")
 
   const source = sourceLink(recipe.source_url)
 
@@ -288,13 +293,17 @@ export default async function RecipeDetailPage({
             }`}
           >
             <div className="lg:sticky lg:top-24">
-              <IngredientList
-                groups={groups}
-                have={have}
-                totalRequired={totalRequired}
-                usedPantry={pantry.usedPantry}
-                batch={batchFor(recipe.id)}
-              />
+              {amounts ? (
+                <AmountsTable rows={amounts.rows} />
+              ) : (
+                <IngredientList
+                  groups={groups}
+                  have={have}
+                  totalRequired={totalRequired}
+                  usedPantry={pantry.usedPantry}
+                  batch={batchFor(recipe.id)}
+                />
+              )}
             </div>
 
             <section aria-labelledby="method-title" className="flex min-w-0 flex-col gap-6">
@@ -302,13 +311,13 @@ export default async function RecipeDetailPage({
                 Method
               </h2>
 
-              {blocks.length === 0 ? (
+              {method.length === 0 ? (
                 // An explicit line beats a blank region that reads as a loading bug.
                 <p className="text-muted-foreground text-[17px]">
                   No method written up for this one yet.
                 </p>
               ) : (
-                <MethodSteps blocks={blocks} />
+                <MethodSteps blocks={method} />
               )}
             </section>
 

@@ -2,48 +2,7 @@
 
 import { useState } from "react"
 
-import type { InstructionBlock } from "@/lib/instructions"
-
-/** Reference numbers inside a method. Scrolls sideways where it does not fit. */
-function MethodTable({ rows: [head, ...body] }: { rows: string[][] }) {
-  return (
-    <div
-      role="region"
-      aria-label="Amounts table"
-      tabIndex={0}
-      className="focus-visible:ring-ring/50 overflow-x-auto rounded-[var(--sk-radius-md)] border-[3px] border-[var(--sk-outline)] focus-visible:ring-[3px] focus-visible:outline-none"
-    >
-      <table className="w-full border-collapse text-left text-base tabular-nums">
-        <thead>
-          <tr className="bg-[var(--sk-yellow)] text-[var(--sk-on-yellow)]">
-            {head.map((cell, i) => (
-              <th key={i} scope="col" className="px-3 py-2.5 align-bottom font-semibold">
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {body.map((row, r) => (
-            <tr key={r} className="border-t-2 border-[var(--sk-outline)]/15">
-              {row.map((cell, i) =>
-                i === 0 ? (
-                  <th key={i} scope="row" className="min-w-32 px-3 py-2.5 font-semibold">
-                    {cell}
-                  </th>
-                ) : (
-                  <td key={i} className="px-3 py-2.5 whitespace-nowrap">
-                    {cell}
-                  </td>
-                ),
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
+import type { MethodBlock } from "@/lib/instructions"
 
 /**
  * The method, as a checklist: tick a step to strike it through, "Reset" clears
@@ -55,7 +14,7 @@ function MethodTable({ rows: [head, ...body] }: { rows: string[][] }) {
  * so the method reads as a distinct block against the page and the white
  * ingredient card.
  */
-export function MethodSteps({ blocks }: { blocks: InstructionBlock[] }) {
+export function MethodSteps({ blocks }: { blocks: MethodBlock[] }) {
   const [done, setDone] = useState<ReadonlySet<number>>(new Set())
 
   function toggle(index: number) {
@@ -84,9 +43,7 @@ export function MethodSteps({ blocks }: { blocks: InstructionBlock[] }) {
       </div>
 
       {blocks.map((block, index) =>
-        block.kind === "table" ? (
-          <MethodTable key={index} rows={block.rows} />
-        ) : block.kind === "heading" ? (
+        block.kind === "heading" ? (
           <h3 key={index} className="font-display text-xl">
             {block.text}
           </h3>
