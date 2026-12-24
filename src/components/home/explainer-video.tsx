@@ -7,11 +7,9 @@ import s from "./home.module.css";
 /**
  * The two-minute tour, rendered from video/ with Remotion.
  *
- * Native controls, always: they are keyboard- and screen-reader-accessible
- * for free, and they keep working before hydration or with JavaScript off. The
- * one piece of cartoon hardware on top is a big play button on the poster,
- * placed so it never covers the controls bar — without JavaScript it simply
- * does nothing and the native play button underneath still works.
+ * Native controls once it is playing: keyboard- and screen-reader-accessible
+ * for free. Until then a plain white cover with a big play button hides the
+ * poster, which would only repeat the artwork in the hero above.
  *
  * Never autoplays. It has a narrator, and a page that starts talking at you is
  * the fastest way to be closed; it also sits right under an intro clip that
