@@ -1,8 +1,9 @@
-export type InstructionBlock =
-  | { kind: "heading"; text: string }
-  | { kind: "step"; text: string }
-  /** The first row is the header. */
-  | { kind: "table"; rows: string[][] }
+export type MethodBlock = { kind: "heading" | "step"; text: string }
+
+/** `rows` starts with the header row. */
+export type TableBlock = { kind: "table"; rows: string[][] }
+
+export type InstructionBlock = MethodBlock | TableBlock
 
 /**
  * Splits stored instruction text into renderable blocks.
